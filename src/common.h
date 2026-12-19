@@ -1,9 +1,9 @@
 #ifndef COMMON_H
 #define COMMON_H
 
-#define MAX_N 26 // n * n
-#define MAX_MOVES 512 // horni pocet tahu v jedne pozici
-#define MAX_LINE 256 // max delka jednoho radku textu, velikost bufferu
+#define MAX_N 26 /* n * n */
+#define MAX_MOVES 512 /* horni pocet tahu v jedne pozici */
+#define MAX_LINE 256 /* max delka jednoho radku textu, velikost bufferu */
 
 /* navratovy kody programu*/
 #define RC_OK           0
@@ -13,18 +13,23 @@
 #define RC_BAD_INPUT    4
 #define RC_BAD_MOVE     10
 
-// co muze obsahovat pole
+/* co muze obsahovat pole */
 enum {
     EMPTY = 0,
     W_MAN,
-    W_KING,
+    W_DAME,
     B_MAN,
-    B_KING
+    B_DAME
 };
 
 typedef enum { WHITE = 0, BLACK = 1} Color; /* barvy */
 typedef enum { P_HUMAN, P_MINIMAX } PlayerType; /* typ hrace */
 typedef enum { RES_NONE, RES_WHITE_WINS, RES_BLACK_WINS, RES_DRAW } Result; /* vysledek*/
+
+typedef struct {
+    PlayerType type;
+    int depth;          /* hloubka minimaxu, u cloveka ignorovana */
+} Player;
 
 typedef struct {
     int r1, c1, r2, c2;     /* odkud -> kam (interni indexy)*/

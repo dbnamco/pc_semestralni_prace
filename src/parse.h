@@ -14,7 +14,7 @@ int parse_player(const char *text, Player *p);
 kontroluje jen format a rozsah desky n, NE legalitu tahu*/
 int parse_move(const char *text, int n, Move *m);
 
-/* opak parse_move: tah -> "c3-b4". buf musi mit alespon 16 znaku */
+/* opak parse_move: tah -> "c3-b4". buf musi mit alespon 16 znaku*/
 void move_to_str(const Move *m, int n, char *buf);
 
 #endif

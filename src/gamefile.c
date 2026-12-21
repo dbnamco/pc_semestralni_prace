@@ -108,9 +108,9 @@ int file_load(const char *path, FileData *data){
                 return FILE_BAD_FORMAT;
             }
         }
-        fclose(file);
-        return FILE_OK;
     }
+    fclose(file);
+    return FILE_OK;
 }
 
 /* uvolni vsechny radky nactene file_load */

@@ -86,7 +86,7 @@ static void print_separator(int n){
 static void print_letters(int n){
     int c;
 
-    printf("    ");
+    printf("   ");
     for (c = 0; c < n; c++){
         printf("  %c ", 'a' + c);
     }

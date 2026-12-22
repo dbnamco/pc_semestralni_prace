@@ -96,28 +96,39 @@ static void print_letters(int n){
 /* vypise desku do konzole: nahore radek N, dole radek 1, pod ni pismena sloucu
    o/O je bily kamen/dama, x/X cerny kamen/dama, . prazdne tmave pole, mezera svelte pole
 */
-void board_print(const Game *g){
-    int r, c;
-    char ch;
+void board_print_marked(const Game *game, const char marks[MAX_N][MAX_N]){
+    int row, col;
+    char ch, left, right;
 
     printf("\n");
-    print_letters(g->n);
-    print_separator(g->n);
-    for (r = 0; r < g->n; r++){
-        printf("%2d |", g->n - r);       /* cislo radku v zapisu hrace*/
-        for (c = 0; c < g->n; c++) {
-            switch (g->board[r][c]) {
+    print_letters(game->n);
+    print_separator(game->n);
+    for (row = 0; row < game->n; row++){
+        printf("%2d |", game->n - row);       /* cislo radku v zapisu hrace*/
+        for (col = 0; col < game->n; col++) {
+            switch (game->board[row][col]) {
                 case W_MAN: ch = 'o'; break;
                 case W_DAME: ch = 'O'; break;
                 case B_MAN: ch = 'b'; break;
                 case B_DAME: ch = 'B'; break;
-                default: ch = board_is_dark(r, c) ? '.' : ' '; break;    
+                default: ch = board_is_dark(row, col) ? '.' : ' '; break;    
             }
-            printf(" %c |", ch);
+            if (marks != NULL && marks[row][col]){
+                left = '[';
+                right = ']';
+            } else {
+                left = ' ';
+                right = ' ';
+            }
+            printf("%c%c%c|", left, ch, right);
         }
-        printf(" %d\n", g->n - r);
-        print_separator(g->n);
+        printf(" %d\n", game->n - row);
+        print_separator(game->n);
     }
-    print_letters(g->n);
+    print_letters(game->n);
     printf("\n");
+}
+
+void board_print(const Game *game){
+    board_print_marked(game, NULL);
 }

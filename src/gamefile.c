@@ -102,11 +102,11 @@ int file_load(const char *path, FileData *data){
                 fclose(file);
                 file_free(data);
                 return result;
-            } else if (add_line(data, line) != 0) {
+            }    
+        } else if (add_line(data, line) != 0) {
                 fclose(file);
                 file_free(data);
                 return FILE_BAD_FORMAT;
-            }
         }
     }
     fclose(file);

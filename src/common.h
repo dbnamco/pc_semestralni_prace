@@ -1,7 +1,7 @@
 #ifndef COMMON_H
 #define COMMON_H
 
-#define MAX_N 26 /* n * n */
+#define MAX_N 26 /* nejvetsi deska je 26 * 26 */
 #define MAX_MOVES 512 /* horni pocet tahu v jedne pozici */
 #define MAX_LINE 256 /* max delka jednoho radku textu, velikost bufferu */
 

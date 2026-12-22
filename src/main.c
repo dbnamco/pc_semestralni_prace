@@ -60,7 +60,7 @@ static void print_result(Result result){
 static int save_game(const Session *session){
     if (session->output_path[0]== '\0' ||
         file_save(session->output_path, &session->game, &session->history) != 0) {
-            printf("Invalid file destination\n");
+            printf("Invalid output file destination!\n");
             return -1;
         }
         return 0;
@@ -98,7 +98,7 @@ static LineResult process_line(Session *session, char *line){
 
     if (parse_move(command, session->game.n, &wanted) != 0 ||
         !rules_find_legal(&session->game, &wanted, &legal)) {
-            printf("Invalid move\n");
+            printf("Invalid move!\n");
             return LINE_BAD_MOVE;
     }
     
@@ -130,29 +130,36 @@ static int parse_arguments(int argc, char *argv[], Options *options){
 
         if (strcmp(name, "-pw") == 0){
             if (value == NULL || parse_player(value, &options->white) != 0){
-                printf("Invalid description\n");
+                printf("Invalid player description!\n");
                 return RC_BAD_PLAYER;
             }
             options->has_white = 1;
             index++;
         } else if (strcmp(name, "-pb") == 0){
             if (value == NULL || parse_player(value, &options->black) != 0){
-                printf("Invalid description\n");
+                printf("Invalid player description!\n");
                 return RC_BAD_PLAYER;
             }
             options->has_black = 1;
             index++;
         } else if (strcmp(name, "-size") == 0) {
             if (value == NULL ||parse_size(value, &options->size) != 0) {
-                printf("invalid board size\n");
+                printf("Invalid board size!\n");
                 return RC_BAD_SIZE;
             }
             options->has_size = 1;
             index++;
         } else if (strcmp(name, "-o") == 0) {
             if (value == NULL) {
-                printf("invalid file dest\n");
+                printf("Invalid output file destination!\n");
                 return RC_BAD_OUTPUT;
+            }
+            options->output_path = value;
+            index++;
+        } else if (strcmp(name, "-i") == 0) {
+            if (value == NULL) {
+                printf("Invalid input file!\n");
+                return RC_BAD_INPUT;
             }
             options->input_path = value;
             index++;
@@ -182,14 +189,14 @@ static int load_input_file(const char *path, FileData *data){
 
     if (status == FILE_OK) return RC_OK;
     if (status == FILE_BAD_PLAYER) {
-        printf("Invadlid desc\n");
+        printf("Invadlid player description!\n");
         return RC_BAD_PLAYER;
     }
     if (status == FILE_BAD_SIZE) {
-        printf("invalid board size!\n");
+        printf("Invalid board size!\n");
         return RC_BAD_SIZE;
     }
-    printf("invadlid input file\n");
+    printf("Invalid input file!\n");
     return RC_BAD_INPUT;
 }
 
@@ -253,6 +260,38 @@ static int play_minimax_turn(Session *session){
     return 1;
 }
 
+static void print_board_for_human(const Game *game){
+    Move moves[MAX_MOVES];
+    char marks[MAX_N][MAX_N];
+    int count, index, row, col;
+
+    for (row = 0; row < MAX_N; row++){
+        for (col = 0; col < MAX_N; col++){
+            marks[row][col] = 0;
+        }
+    }
+
+    count = rules_generate_moves(game, moves);
+    if (count == 0 || !moves[0].is_capture){
+        board_print(game);
+        return;
+    }
+
+    for (index = 0; index <count; index++) {
+        marks[moves[index].r1][moves[index].c1] = 1;
+    }
+    board_print_marked(game, (const char (*)[MAX_N])marks);
+
+    printf("Capture is mandatory:");
+    for (index = 0; index < count; index++){
+        printf(" %c%d-%c%d",
+               'a' + moves[index].c1, game->n - moves[index].r1,
+               'a' + moves[index].c2, game->n - moves[index].r2);
+    }
+    printf("\n");
+}
+
+
 /*interaktivni rezim: opakuje vypis desky a tah hrace dokud hra neskonci
 nebo hrac nezada quit*/
 static void run_interactive(Session *session){
@@ -263,7 +302,11 @@ static void run_interactive(Session *session){
         LineResult result;
 
         if (game_is_over(session)) return;
-        board_print(game);
+        if (game->player[game->turn].type == P_HUMAN) {
+            print_board_for_human(game);
+        } else {
+            board_print(game);
+        }
 
         if(game->player[game->turn].type == P_MINIMAX){
             if (!play_minimax_turn(session)) return;
@@ -290,7 +333,7 @@ int main (int argc, char *argv[]){
     if (exit_code != RC_OK) return exit_code;
 
     if (options.output_path[0] != '\0' && !output_is_writable(options.output_path)){
-        printf("Invadlid file dest\n");
+        printf("Invadlid file destination\n");
         return RC_BAD_OUTPUT;
     }
 
